@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalodata 开放平台中心 - 运营端</title>
+    <link rel="stylesheet" href="./styles.css?v=20260612-2" />
+    <link rel="stylesheet" href="./ops.css?v=20260612-2" />
+  </head>
+  <body>
+    <main class="page ops-page">
+      <section class="card ops-hero">
+        <h1>开放中心运营工作台</h1>
+      </section>
+
+      <div class="ops-layout">
+        <aside class="card ops-sidebar">
+          <button class="ops-nav-item active" data-module="dashboard">数据看板</button>
+          <button class="ops-nav-item" data-module="products">商品管理</button>
+          <button class="ops-nav-item" data-module="users">用户管理</button>
+          <button class="ops-nav-item" data-module="orders">订单管理</button>
+          <button class="ops-nav-item" data-module="tickets">咨询跟进</button>
+        </aside>
+
+        <div class="ops-main">
+          <section id="module-dashboard" class="card ops-module active">
+            <div class="ops-module-head">
+              <h2>数据看板</h2>
+              <p>核心经营数据 + 客户结构 + 用户端转化漏斗（日维度）</p>
+            </div>
+            <div class="ops-kpi-grid" id="kpiGrid"></div>
+
+            <div class="ops-grid-3">
+              <article class="card ops-inner-card">
+                <div class="ops-inner-head">
+                  <h3>客户类型分布</h3>
+                  <span class="muted">按客户数占比</span>
+                </div>
+                <div id="customerTypeDistribution"></div>
+              </article>
+              <article class="card ops-inner-card">
+                <div class="ops-inner-head">
+                  <h3>接口分布</h3>
+                  <span class="muted">按成交金额占比</span>
+                </div>
+                <div id="apiDistribution"></div>
+              </article>
+              <article class="card ops-inner-card">
+                <div class="ops-inner-head">
+                  <h3>客户国籍分布</h3>
+                  <span class="muted">按客户数占比</span>
+                </div>
+                <div id="nationDistribution"></div>
+              </article>
+            </div>
+
+            <article class="card ops-inner-card">
+              <div class="ops-inner-head ops-funnel-head">
+                <div>
+                  <h3>用户端 UV 漏斗（日维度）</h3>
+                  <p class="muted">站点浏览 → API 文档 → 定价页 → 购买按钮 → 勾选协议 → 支付成功</p>
+                </div>
+                <label class="ops-inline-field">
+                  日期
+                  <select id="funnelDateSelect"></select>
+                </label>
+              </div>
+              <div id="funnelContainer"></div>
+            </article>
+          </section>
+
+          <section id="module-products" class="card ops-module">
+            <div class="ops-module-head">
+              <h2>商品管理</h2>
+              <p>支持按接口、币种检索，支持创建商品与价格维护</p>
+            </div>
+            <div class="ops-toolbar">
+              <label class="ops-inline-field">
+                接口名称
+                <select id="productApiFilter"></select>
+              </label>
+              <label class="ops-inline-field">
+                币种
+                <select id="productCurrencyFilter"></select>
+              </label>
+              <button class="btn" id="productResetBtn">重置</button>
+              <button class="btn primary" id="createProductBtn">创建商品</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>商品ID</th>
+                    <th>接口名称</th>
+                    <th>调用次数</th>
+                    <th>币种</th>
+                    <th>价格</th>
+                    <th>创建时间</th>
+                    <th>创建人</th>
+                    <th>更新时间</th>
+                    <th>更新人</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="productTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-pager">
+              <div class="left" id="productPagerInfo">共 0 条</div>
+              <div class="right">
+                <label for="productPageSize" class="muted" style="font-size: 12px">每页</label>
+                <select id="productPageSize">
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+                <button class="btn" id="productPrev">上一页</button>
+                <select id="productPageSelect"></select>
+                <button class="btn" id="productNext">下一页</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="module-users" class="card ops-module">
+            <div class="ops-module-head">
+              <h2>用户管理</h2>
+              <p>支持多维搜索、导出用户信息并查看用户接口与行为轨迹详情</p>
+            </div>
+            <div class="ops-toolbar ops-toolbar-wrap">
+              <label class="ops-inline-field">
+                UserID
+                <input id="userIdFilter" type="text" placeholder="输入用户ID" />
+              </label>
+              <label class="ops-inline-field">
+                购买状态
+                <select id="userPurchaseFilter"></select>
+              </label>
+              <label class="ops-inline-field">
+                近30天浏览次数
+                <select id="userViewFilter"></select>
+              </label>
+              <label class="ops-inline-field">
+                客户负责人
+                <select id="userOwnerFilter"></select>
+              </label>
+              <label class="ops-inline-field">
+                客户类型
+                <select id="userTypeFilter"></select>
+              </label>
+              <button class="btn" id="userResetBtn">重置</button>
+              <button class="btn" id="exportUsersBtn">导出用户信息</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>UserID</th>
+                    <th>客户类型</th>
+                    <th>购买状态</th>
+                    <th>近30天浏览次数</th>
+                    <th>成交单量</th>
+                    <th>联系电话</th>
+                    <th>客户负责人</th>
+                    <th>成交金额</th>
+                    <th>购买接口数量</th>
+                    <th>总调用次数</th>
+                    <th>剩余调用次数</th>
+                    <th>已使用调用次数</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="userTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-pager">
+              <div class="left" id="userPagerInfo">共 0 条</div>
+              <div class="right">
+                <label for="userPageSize" class="muted" style="font-size: 12px">每页</label>
+                <select id="userPageSize">
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+                <button class="btn" id="userPrev">上一页</button>
+                <select id="userPageSelect"></select>
+                <button class="btn" id="userNext">下一页</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="module-orders" class="card ops-module">
+            <div class="ops-module-head">
+              <h2>订单管理</h2>
+              <p>按 UserID、客户负责人、支付状态、接口名称快速筛选订单</p>
+            </div>
+            <div class="ops-toolbar ops-toolbar-wrap">
+              <label class="ops-inline-field">
+                UserID
+                <input id="orderUserFilter" type="text" placeholder="输入用户ID" />
+              </label>
+              <label class="ops-inline-field">
+                客户负责人
+                <select id="orderOwnerFilter"></select>
+              </label>
+              <label class="ops-inline-field">
+                支付状态
+                <select id="orderStatusFilter"></select>
+              </label>
+              <label class="ops-inline-field">
+                接口名称
+                <select id="orderApiFilter"></select>
+              </label>
+              <button class="btn" id="orderResetBtn">重置</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>订单号</th>
+                    <th>UserID</th>
+                    <th>支付状态</th>
+                    <th>接口名称</th>
+                    <th>调用次数</th>
+                    <th>客户负责人</th>
+                    <th>订单创建时间</th>
+                    <th>订单结束时间</th>
+                  </tr>
+                </thead>
+                <tbody id="orderTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-pager">
+              <div class="left" id="orderPagerInfo">共 0 条</div>
+              <div class="right">
+                <label for="orderPageSize" class="muted" style="font-size: 12px">每页</label>
+                <select id="orderPageSize">
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+                <button class="btn" id="orderPrev">上一页</button>
+                <select id="orderPageSelect"></select>
+                <button class="btn" id="orderNext">下一页</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="module-tickets" class="card ops-module">
+            <div class="ops-module-head">
+              <h2>咨询跟进</h2>
+              <p>统一处理工单、记录结论并保留完整工单轨迹</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>工单ID</th>
+                    <th>UserID</th>
+                    <th>工单类型</th>
+                    <th>咨询商品</th>
+                    <th>咨询内容</th>
+                    <th>联系电话</th>
+                    <th>跟进人</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="ticketTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-pager">
+              <div class="left" id="ticketPagerInfo">共 0 条</div>
+              <div class="right">
+                <label for="ticketPageSize" class="muted" style="font-size: 12px">每页</label>
+                <select id="ticketPageSize">
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+                <button class="btn" id="ticketPrev">上一页</button>
+                <select id="ticketPageSelect"></select>
+                <button class="btn" id="ticketNext">下一页</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <dialog id="productDetailDialog" class="ops-dialog">
+      <form method="dialog" class="ops-dialog-card" id="productDetailForm">
+        <h3>商品详情</h3>
+        <div class="ops-form-grid">
+          <label>商品ID<input id="detailProductId" disabled /></label>
+          <label>接口名称<input id="detailApiName" disabled /></label>
+          <label>调用次数<input id="detailCalls" disabled /></label>
+          <label>币种<input id="detailCurrency" disabled /></label>
+          <label>价格<input id="detailPrice" type="number" step="0.01" min="0" required /></label>
+          <label class="ops-field-full">圈定 UserID<textarea id="detailScopedUsers" rows="3" disabled></textarea></label>
+        </div>
+        <div class="ops-dialog-actions">
+          <button class="btn" value="cancel">取消</button>
+          <button class="btn primary" type="submit">保存价格</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="productCreateDialog" class="ops-dialog">
+      <form method="dialog" class="ops-dialog-card" id="productCreateForm">
+        <h3>创建商品</h3>
+        <div class="ops-form-grid">
+          <label>接口名称<select id="createApiName" required></select></label>
+          <label>调用次数<select id="createCalls" required></select></label>
+          <label>币种<select id="createCurrency" required></select></label>
+          <label>价格<input id="createPrice" type="number" min="0" step="0.01" required /></label>
+          <label class="ops-field-full">圈定 UserID（非必填）<textarea id="createScopedUsers" rows="3" placeholder="示例：U100861, U100862 或换行输入"></textarea></label>
+        </div>
+        <div class="ops-dialog-actions">
+          <button class="btn" value="cancel">取消</button>
+          <button class="btn primary" type="submit">创建商品</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="userDetailDialog" class="ops-dialog ops-dialog-wide">
+      <div class="ops-dialog-card">
+        <div class="ops-dialog-head">
+          <h3 id="userDetailTitle">用户详情</h3>
+          <button class="btn" id="closeUserDialogBtn">关闭</button>
+        </div>
+        <div class="ops-subtabs">
+          <button class="ops-subtab active" data-subtab="interfaces">接口详情</button>
+          <button class="ops-subtab" data-subtab="behavior">用户行为轨迹</button>
+        </div>
+        <section id="userInterfacesPanel" class="ops-subpanel active">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>接口名称</th>
+                  <th>总次数</th>
+                  <th>已使用次数</th>
+                  <th>剩余次数</th>
+                  <th>趋势</th>
+                </tr>
+              </thead>
+              <tbody id="userInterfaceTableBody"></tbody>
+            </table>
+          </div>
+          <svg id="userTrendSvg" class="trend-svg ops-user-trend" viewBox="0 0 820 220" preserveAspectRatio="none"></svg>
+        </section>
+        <section id="userBehaviorPanel" class="ops-subpanel">
+          <article class="ops-path-card">
+            <h4>最近一次动线归因</h4>
+            <p id="userLatestPath"></p>
+          </article>
+          <div class="ops-behavior-grid" id="userBehaviorStats"></div>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="ticketDetailDialog" class="ops-dialog ops-dialog-wide">
+      <form method="dialog" class="ops-dialog-card" id="ticketFollowForm">
+        <div class="ops-dialog-head">
+          <h3 id="ticketDetailTitle">工单详情</h3>
+          <button class="btn" value="cancel">关闭</button>
+        </div>
+        <div class="ops-grid-2">
+          <article>
+            <h4>跟进结论</h4>
+            <label class="ops-radio"><input type="radio" name="followConclusion" value="close_onboard" required />关闭工单：无额外需求 - 按照新客户对接</label>
+            <label class="ops-radio"><input type="radio" name="followConclusion" value="close_extra" />关闭工单：用户有额外需求</label>
+            <label class="ops-radio"><input type="radio" name="followConclusion" value="close_low_convert" />关闭工单：无额外需求 - 转化率低，不投入精力</label>
+            <label class="ops-radio"><input type="radio" name="followConclusion" value="transfer" />转交工单</label>
+            <div id="transferFields" class="ops-transfer-fields">
+              <label>转交人<select id="transferOwner"><option value="">请选择转交人</option></select></label>
+              <label>转交原因<input id="transferReason" type="text" placeholder="请输入转交原因" /></label>
+            </div>
+          </article>
+          <article>
+            <h4>工单轨迹</h4>
+            <ul id="ticketTimeline" class="ops-timeline"></ul>
+          </article>
+        </div>
+        <div class="ops-dialog-actions">
+          <button class="btn" value="cancel">取消</button>
+          <button class="btn primary" type="submit">提交跟进结果</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./ops.js?v=20260612-4"></script>
+  </body>
+</html>
